@@ -1,0 +1,58 @@
+import pytest
+
+from moneyball.batting import babip, on_base_percentage, ops, slugging_percentage
+
+# 가상의 타자: AB 400, H 100 (2B 20, 3B 2, HR 10), BB 60, HBP 5, SF 5, SO 80
+# TB = 1루타 68 + 2루타 20*2 + 3루타 2*3 + 홈런 10*4 = 68 + 40 + 6 + 40 = 154
+
+
+def test_on_base_percentage():
+    # (100 + 60 + 5) / (400 + 60 + 5 + 5) = 165 / 470
+    assert on_base_percentage(100, 60, 5, 400, 5) == pytest.approx(165 / 470)
+
+
+def test_slugging_percentage():
+    # 154 / 400 = 0.385
+    assert slugging_percentage(154, 400) == pytest.approx(0.385)
+
+
+def test_ops():
+    # 165/470 + 0.385 = 0.351063... + 0.385 = 0.736063...
+    assert ops(165 / 470, 0.385) == pytest.approx(0.7360638, abs=1e-6)
+
+
+def test_babip():
+    # (100 - 10) / (400 - 80 - 10 + 5) = 90 / 315 = 2 / 7
+    assert babip(100, 10, 400, 80, 5) == pytest.approx(2 / 7)
+
+
+def test_walk_only_batter_has_obp_but_no_slg_or_ops():
+    # 타석 2번 모두 볼넷: OBP = 2 / 2 = 1.0, AB가 0이라 SLG와 OPS는 없음
+    obp = on_base_percentage(0, 2, 0, 0, 0)
+    slg = slugging_percentage(0, 0)
+    assert obp == 1.0
+    assert slg is None
+    assert ops(obp, slg) is None
+
+
+def test_zero_denominator_returns_none():
+    assert on_base_percentage(0, 0, 0, 0, 0) is None
+    # 타수 3, 삼진 3: 인플레이 타구 0개
+    assert babip(0, 0, 3, 3, 0) is None
+
+
+@pytest.mark.parametrize("index", range(5))
+def test_missing_input_returns_none(index):
+    obp_args = [100, 60, 5, 400, 5]
+    babip_args = [100, 10, 400, 80, 5]
+    obp_args[index] = None
+    babip_args[index] = None
+    assert on_base_percentage(*obp_args) is None
+    assert babip(*babip_args) is None
+
+
+def test_missing_slg_or_ops_input_returns_none():
+    assert slugging_percentage(None, 400) is None
+    assert slugging_percentage(154, None) is None
+    assert ops(None, 0.4) is None
+    assert ops(0.3, None) is None

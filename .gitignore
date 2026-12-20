@@ -1,0 +1,31 @@
+# 데이터 (원본/가공) - git에 올리지 않는다. 루트의 data/만 제외
+/data/
+
+# 비밀값
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# web (Next.js)
+node_modules/
+.next/
+.vercel/
+
+# 로컬 설정, OS, 에디터
+.claude/settings.local.json
+.idea/
+.DS_Store
+Thumbs.db

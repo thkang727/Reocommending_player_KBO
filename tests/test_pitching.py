@@ -35,6 +35,24 @@ def test_ip_to_outs_rejects_bad_format(text):
         ip_to_outs(text)
 
 
+@pytest.mark.parametrize("value", [5.1, 5, 16])
+def test_ip_to_outs_rejects_non_string(value):
+    # float 5.1은 "5와 1/3이닝"인지 소수 5.1인지 알 수 없어서 거부한다
+    with pytest.raises(TypeError):
+        ip_to_outs(value)
+
+
+def test_ip_to_outs_ignores_surrounding_spaces():
+    assert ip_to_outs(" 5 1/3 ") == 16
+
+
+def test_contradictory_records_return_none():
+    # TBF 10인데 BB 5 + HBP 0 + SH 0 + SO 10 + HR 0: 분모 = 10 - 5 - 0 - 0 - 10 - 0 = -5
+    assert babip_against(3, 0, 10, 5, 0, 0, 10) is None
+    # 음수 아웃카운트 같은 불가능한 입력
+    assert era(3, -3) is None
+
+
 @pytest.mark.parametrize("text", [None, "", "-"])
 def test_ip_to_outs_missing(text):
     assert ip_to_outs(text) is None

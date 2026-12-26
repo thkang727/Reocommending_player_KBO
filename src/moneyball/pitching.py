@@ -15,7 +15,7 @@
 공통 규칙
     - 이닝은 소수 오차를 피하려고 아웃카운트(outs)로 받는다. 이닝 = outs / 3.
       (문자열 이닝 표기는 ip_to_outs로 먼저 바꾼다.)
-    - 분모가 0이거나 입력 중 하나라도 결측(None)이면 None을 돌려준다.
+    - 분모가 0 이하이거나 입력 중 하나라도 결측(None)이면 None을 돌려준다.
     - 반올림하지 않는다. 소수점 자리는 화면에 보일 때 정한다.
     - 볼넷(walks)은 고의4구를 포함한 값이다.
     - 결측은 None만 처리한다. pandas의 NaN은 다루지 않는다(호출하기 전에 바꿔야 한다).
@@ -46,11 +46,18 @@ def ip_to_outs(text: str | None) -> int | None:
         None: 빈 문자열, 공백, "-"(기록 없음 표시), None
         ValueError: 위 형식이 아닌 문자열. 예) "5.3"(1이닝이 되어야 하는 표기),
         "abc", "-1". 잘못된 값을 조용히 0으로 처리하지 않으려고 오류로 알린다.
+        TypeError: 문자열이 아닌 값. 특히 float 5.1은 "5이닝 1아웃"인지 소수 5.1인지
+        구분할 수 없어 받지 않는다. 사이트에서 읽은 문자열을 그대로 넘긴다.
 
     주의: 수집 사이트의 실제 이닝 표기는 아직 확인하지 않았다. "5⅓" 같은 다른
     표기가 나오면 이 함수에 추가해야 한다.
     """
-    if text is None or text.strip() in ("", "-"):
+    if text is None:
+        return None
+    if not isinstance(text, str):
+        # 5.1 같은 float이 들어오면 5.1이닝(=15.3아웃)으로 잘못 읽힐 수 있어 거부한다.
+        raise TypeError(f"이닝은 문자열로 받습니다: {text!r} ({type(text).__name__})")
+    if text.strip() in ("", "-"):
         return None
     match = _INNINGS.fullmatch(text.strip())
     if match is None:
@@ -63,8 +70,13 @@ def ip_to_outs(text: str | None) -> int | None:
 
 
 def _ratio(numerator: float, denominator: float) -> float | None:
-    """나눗셈 도우미. 분모가 0이면 ZeroDivisionError 대신 None을 돌려준다."""
-    return None if denominator == 0 else numerator / denominator
+    """나눗셈 도우미. 분모가 0 이하이면 None을 돌려준다.
+
+    0은 ZeroDivisionError를 피하기 위해서다. 음수는 기록끼리 모순될 때(예: 삼진·볼넷의
+    합이 상대 타자 수보다 큼) 생기는데, 이때 음수 비율을 돌려주면 틀린 값이 조용히
+    쓰이므로 계산할 수 없는 값으로 취급한다.
+    """
+    return None if denominator <= 0 else numerator / denominator
 
 
 def era(earned_runs: int | None, outs: int | None) -> float | None:

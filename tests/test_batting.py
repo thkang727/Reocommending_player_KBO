@@ -41,6 +41,13 @@ def test_zero_denominator_returns_none():
     assert babip(0, 0, 3, 3, 0) is None
 
 
+def test_contradictory_records_return_none():
+    # 타수 10인데 삼진 30: 분모 = 10 - 30 - 0 + 0 = -20 (음수). 음수 비율 대신 None
+    assert babip(5, 0, 10, 30, 0) is None
+    # 타수 -5 같은 불가능한 입력: 분모 = -5 + 1 + 0 + 0 = -4. None
+    assert on_base_percentage(0, 1, 0, -5, 0) is None
+
+
 @pytest.mark.parametrize("index", range(5))
 def test_missing_input_returns_none(index):
     obp_args = [100, 60, 5, 400, 5]

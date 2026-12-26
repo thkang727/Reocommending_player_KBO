@@ -12,7 +12,7 @@
       가능성이 있어 "반등 후보"를 가리는 데 쓴다.
 
 공통 규칙
-    - 분모가 0이거나 입력 중 하나라도 결측(None)이면 None을 돌려준다.
+    - 분모가 0 이하이거나 입력 중 하나라도 결측(None)이면 None을 돌려준다.
       0을 돌려주면 "기록이 없음"과 "실제로 0"이 섞이기 때문이다.
     - 반올림하지 않는다. 소수점 자리는 화면에 보일 때 정한다.
     - 볼넷(walks)은 고의4구를 포함한 값이다.
@@ -21,8 +21,13 @@
 
 
 def _ratio(numerator: float, denominator: float) -> float | None:
-    """나눗셈 도우미. 분모가 0이면 ZeroDivisionError 대신 None을 돌려준다."""
-    return None if denominator == 0 else numerator / denominator
+    """나눗셈 도우미. 분모가 0 이하이면 None을 돌려준다.
+
+    0은 ZeroDivisionError를 피하기 위해서다. 음수는 기록끼리 모순될 때(예: 삼진이
+    타수보다 많음) 생기는데, 이때 음수 비율을 돌려주면 틀린 값이 조용히 쓰이므로
+    계산할 수 없는 값으로 취급한다.
+    """
+    return None if denominator <= 0 else numerator / denominator
 
 
 def on_base_percentage(

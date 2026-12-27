@@ -51,7 +51,7 @@ pytest -q && ruff check . && ruff format --check .
 - `src/moneyball/`: 지표 계산 등 공통 파이썬 패키지
 - `tests/`: pytest. 지표 함수는 손으로 계산한 기대값으로 검증합니다
 - `docs/`: 설계 문서
-- `data/`: 원본·가공 데이터. git에 올리지 않습니다
+- `data/`: 원본·가공 데이터. git에 올리지 않으므로 저장소에는 없고, 필요할 때 직접 만듭니다
 - `api/`, `web/`: 예정 (FastAPI, Next.js)
 
 ## 작업 방식

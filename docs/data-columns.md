@@ -31,8 +31,8 @@ robots.txt는 사전 서면 동의나 공식 API 없이 하는 자동 수집을 
 | 사구 (HBP) | hit_by_pitch | OBP | [ ] |
 | 희생플라이 (SF) | sacrifice_flies | OBP, BABIP | [ ] |
 | 삼진 (SO) | strikeouts | BABIP | [ ] |
-| 타율 (AVG) | - | 저평가 점수의 순위 비교 | [ ] |
-| 타점 (RBI) | - | 저평가 점수의 순위 비교 | [ ] |
+| 타율 (AVG) | at_bats, hits로 계산(`avg` 열) | 저평가 점수의 순위 비교 | [ ] |
+| 타점 (RBI) | runs_batted_in (`undervalue`) | 저평가 점수의 순위 비교 | [ ] |
 
 TB가 없으면 2루타·3루타·홈런으로 계산한다: `TB = H + 2B + 2*3B + 3*HR`
 

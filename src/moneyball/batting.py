@@ -62,6 +62,25 @@ def on_base_percentage(
     )
 
 
+def batting_average(hits: int | None, at_bats: int | None) -> float | None:
+    """타율(AVG): 타수당 안타 비율.
+
+    AVG = H / AB
+
+    인자
+        hits: 안타(H)
+        at_bats: 타수(AB). 볼넷, 사구, 희생플라이는 타수에 들어가지 않는다.
+
+    볼넷으로 나간 것은 반영하지 않아 출루 능력을 못 보여 준다. 그래서 "표면 성적"의 한 축으로
+    쓰고 OBP와 비교한다.
+
+    반환: 0~1 사이 값. 타수가 0이거나 입력에 None이 있으면 None.
+    """
+    if None in (hits, at_bats):
+        return None
+    return _ratio(hits, at_bats)
+
+
 def slugging_percentage(total_bases: int | None, at_bats: int | None) -> float | None:
     """장타율(SLG): 타수당 몇 루를 얻었는가. 장타를 얼마나 치는지 보여 준다.
 

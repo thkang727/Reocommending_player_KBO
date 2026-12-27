@@ -1,7 +1,7 @@
 """선수 시즌 기록 표(DataFrame)에 지표 열을 붙인다.
 
 이 모듈의 역할
-    "한 줄 = 선수 한 명의 한 시즌 누적 기록"인 표를 받아서, 타자 지표(OBP, SLG, OPS,
+    "한 줄 = 선수 한 명의 한 시즌 누적 기록"인 표를 받아서, 타자 지표(AVG, OBP, SLG, OPS,
     BABIP)나 투수 지표(ERA, K%, BB%, FIP, ERA-FIP, 피BABIP)를 새 열로 붙여 돌려준다.
 
     계산식은 새로 만들지 않는다. 이미 테스트된 batting.py, pitching.py의 함수를 한 줄씩
@@ -18,7 +18,7 @@
     - 나머지: 정수 횟수. 빈 값(None, NaN, pd.NA)은 "기록 없음"으로 본다
 
 출력 열
-    타자: obp, slg, ops, babip
+    타자: avg, obp, slg, ops, babip
     투수: outs, era, k_rate, bb_rate, fip_constant, fip, era_minus_fip, babip_against
     계산할 수 없는 값(분모 0, 입력 결측)은 NaN이다. 입력 표는 바꾸지 않고 새 표를 돌려준다.
 
@@ -62,7 +62,7 @@ PITCHER_INPUT_COLUMNS = (
     "strikeouts",
     "sacrifice_hits",
 )
-BATTER_OUTPUT_COLUMNS = ("obp", "slg", "ops", "babip")
+BATTER_OUTPUT_COLUMNS = ("avg", "obp", "slg", "ops", "babip")
 PITCHER_OUTPUT_COLUMNS = (
     "outs",
     "era",
@@ -79,6 +79,9 @@ _BATTER_INT_COLUMNS = tuple(c for c in BATTER_INPUT_COLUMNS if c not in ("player
 _PITCHER_INT_COLUMNS = tuple(
     c for c in PITCHER_INPUT_COLUMNS if c not in ("player_id", "innings")
 )
+
+# 있으면 정수로 읽는 열(지표 계산에는 안 쓰이고 필터·점수에 쓰인다)
+_BATTER_OPTIONAL_INT = ("plate_appearances", "runs_batted_in")
 
 
 def _check_columns(
@@ -123,8 +126,9 @@ def _as_float_column(values: list[float | None], table: pd.DataFrame) -> pd.Seri
 
 
 def add_batter_metrics(table: pd.DataFrame) -> pd.DataFrame:
-    """타자 표에 obp, slg, ops, babip 열을 붙여 새 표로 돌려준다."""
+    """타자 표에 avg, obp, slg, ops, babip 열을 붙여 새 표로 돌려준다."""
     _check_columns(table, BATTER_INPUT_COLUMNS, BATTER_OUTPUT_COLUMNS)
+    avg_values: list[float | None] = []
     obp_values: list[float | None] = []
     slg_values: list[float | None] = []
     ops_values: list[float | None] = []
@@ -143,6 +147,7 @@ def add_batter_metrics(table: pd.DataFrame) -> pd.DataFrame:
             hits, walks, hit_by_pitch, at_bats, sacrifice_flies
         )
         slg = batting.slugging_percentage(total_bases, at_bats)
+        avg_values.append(batting.batting_average(hits, at_bats))
         obp_values.append(obp)
         slg_values.append(slg)
         ops_values.append(batting.ops(obp, slg))
@@ -150,6 +155,7 @@ def add_batter_metrics(table: pd.DataFrame) -> pd.DataFrame:
             batting.babip(hits, home_runs, at_bats, strikeouts, sacrifice_flies)
         )
     return table.assign(
+        avg=_as_float_column(avg_values, table),
         obp=_as_float_column(obp_values, table),
         slg=_as_float_column(slg_values, table),
         ops=_as_float_column(ops_values, table),
@@ -290,10 +296,11 @@ def _read_table(
 def load_batter_table(path: str | Path) -> pd.DataFrame:
     """타자 CSV를 읽는다. 지표는 add_batter_metrics로 따로 붙인다.
 
-    plate_appearances(타석) 열이 있으면 정수로 읽는다. 최소 표본 필터(sample_filter)가 쓴다.
+    plate_appearances(타석)와 runs_batted_in(타점) 열이 있으면 정수로 읽는다. 지표 계산에는
+    쓰이지 않지만 최소 표본 필터(sample_filter)와 저평가 점수(undervalue)가 숫자로 쓴다.
     """
     return _read_table(
-        path, BATTER_INPUT_COLUMNS, _BATTER_INT_COLUMNS, ("plate_appearances",)
+        path, BATTER_INPUT_COLUMNS, _BATTER_INT_COLUMNS, _BATTER_OPTIONAL_INT
     )
 
 

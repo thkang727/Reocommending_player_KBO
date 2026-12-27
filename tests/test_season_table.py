@@ -35,6 +35,7 @@ def row(table, player_id):
 def test_batter_metrics_match_hand_calculation(batters):
     # B001: AB 400, H 100, TB 154, HR 10, BB 60, HBP 5, SF 5, SO 80 (tests/test_batting.py와 같은 선수)
     b001 = row(batters, "B001")
+    assert b001["avg"] == pytest.approx(0.25)  # 100 / 400
     assert b001["obp"] == pytest.approx(165 / 470)  # (100+60+5) / (400+60+5+5)
     assert b001["slg"] == pytest.approx(0.385)  # 154 / 400
     assert b001["ops"] == pytest.approx(165 / 470 + 0.385)

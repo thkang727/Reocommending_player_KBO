@@ -1,6 +1,12 @@
 import pytest
 
-from moneyball.batting import babip, on_base_percentage, ops, slugging_percentage
+from moneyball.batting import (
+    babip,
+    batting_average,
+    on_base_percentage,
+    ops,
+    slugging_percentage,
+)
 
 # 가상의 타자: AB 400, H 100 (2B 20, 3B 2, HR 10), BB 60, HBP 5, SF 5, SO 80
 # TB = 1루타 68 + 2루타 20*2 + 3루타 2*3 + 홈런 10*4 = 68 + 40 + 6 + 40 = 154
@@ -63,3 +69,16 @@ def test_missing_slg_or_ops_input_returns_none():
     assert slugging_percentage(154, None) is None
     assert ops(None, 0.4) is None
     assert ops(0.3, None) is None
+
+
+def test_batting_average():
+    # AVG = H / AB = 100 / 400 = 0.25
+    assert batting_average(100, 400) == pytest.approx(0.25)
+
+
+def test_batting_average_edge_cases():
+    assert batting_average(0, 400) == 0.0  # 무안타는 0이지 None이 아니다
+    assert batting_average(0, 0) is None  # 타수 0: 계산할 수 없다
+    assert batting_average(None, 400) is None
+    assert batting_average(100, None) is None
+    assert batting_average(10, -1) is None  # 모순된 기록

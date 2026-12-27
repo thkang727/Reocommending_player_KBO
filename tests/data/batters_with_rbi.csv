@@ -1,0 +1,5 @@
+season,player_id,plate_appearances,runs_batted_in,at_bats,hits,total_bases,home_runs,walks,hit_by_pitch,sacrifice_flies,strikeouts
+2025,P1,440,90,400,120,200,20,20,0,0,80
+2025,P2,480,50,400,100,160,10,80,0,0,70
+2025,P3,420,40,400,80,110,5,20,0,0,90
+2025,P4,50,5,20,10,20,2,30,0,0,3

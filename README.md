@@ -12,11 +12,13 @@
 | 항목 | 상태 |
 |---|---|
 | 저장소 설정, CI, PR 템플릿 | 완료 |
-| 타자 지표 (`src/moneyball/batting.py`) | 완료: OBP, SLG, OPS, BABIP |
+| 타자 지표 (`src/moneyball/batting.py`) | 완료: AVG, OBP, SLG, OPS, BABIP |
 | 투수 지표 (`src/moneyball/pitching.py`) | 완료: ERA, K%, BB%, FIP, ERA-FIP, 피BABIP, 이닝 변환 |
+| 시즌 표 지표 붙이기, 최소 표본 필터(타자 100타석·투수 30이닝) | 완료 (`season_table.py`, `sample_filter.py`) |
+| 저평가 점수 (타자: 순위 차이, 투수: ERA-FIP) | 완료 (`undervalue.py`) |
 | 수집 항목 명세 | [docs/data-columns.md](docs/data-columns.md) |
 | 데이터 수집 | **보류**: 출처 미정 |
-| 저평가 점수, API, 웹 화면 | 예정 |
+| API, 웹 화면 | 예정 |
 
 **데이터 출처가 정해지지 않았습니다.** KBO 공식 사이트의 이용약관과 robots.txt는 사전 서면 동의나 공식 API 없이
 하는 자동 수집을 금지합니다. 동의 또는 다른 출처가 정해지기 전에는 수집 코드를 만들지 않습니다.

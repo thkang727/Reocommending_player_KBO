@@ -261,18 +261,26 @@ def add_pitcher_metrics(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def _read_table(
-    path: str | Path, required: tuple[str, ...], int_columns: tuple[str, ...]
+    path: str | Path,
+    required: tuple[str, ...],
+    int_columns: tuple[str, ...],
+    optional_int_columns: tuple[str, ...] = (),
 ) -> pd.DataFrame:
     """CSV를 읽는다. 모든 칸을 먼저 문자열로 읽고 정수 열만 정수로 바꾼다.
 
     pandas가 "5.1" 같은 이닝을 숫자 5.1로 바꾸거나 빈 칸을 NaN으로 바꾸는 것을 막으려고
     문자열로 읽는다. 정수 열의 빈 칸과 "-"는 결측(pd.NA)이 된다.
+
+    optional_int_columns는 있으면 정수로 바꾸는 열이다(없어도 오류가 아니다). 지표 계산에는
+    쓰이지 않지만 뒤의 필터가 숫자로 비교하는 열(예: 타자의 plate_appearances)이 문자열로
+    남아 필터가 실패하지 않게 한다.
     """
     table = pd.read_csv(path, dtype=str, keep_default_na=False)
     missing = [c for c in required if c not in table.columns]
     if missing:
         raise ValueError(f"CSV에 필요한 열이 없습니다: {missing}")
-    for column in int_columns:
+    present_optional = tuple(c for c in optional_int_columns if c in table.columns)
+    for column in int_columns + present_optional:
         text = table[column].str.strip()
         text = text.where(~text.isin(["", "-"]), None)
         table[column] = pd.to_numeric(text, errors="raise").astype("Int64")
@@ -280,8 +288,13 @@ def _read_table(
 
 
 def load_batter_table(path: str | Path) -> pd.DataFrame:
-    """타자 CSV를 읽는다. 지표는 add_batter_metrics로 따로 붙인다."""
-    return _read_table(path, BATTER_INPUT_COLUMNS, _BATTER_INT_COLUMNS)
+    """타자 CSV를 읽는다. 지표는 add_batter_metrics로 따로 붙인다.
+
+    plate_appearances(타석) 열이 있으면 정수로 읽는다. 최소 표본 필터(sample_filter)가 쓴다.
+    """
+    return _read_table(
+        path, BATTER_INPUT_COLUMNS, _BATTER_INT_COLUMNS, ("plate_appearances",)
+    )
 
 
 def load_pitcher_table(path: str | Path) -> pd.DataFrame:

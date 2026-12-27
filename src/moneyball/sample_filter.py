@@ -30,9 +30,18 @@ MIN_INNINGS = 30
 MIN_OUTS = MIN_INNINGS * 3  # 이닝 = 아웃카운트 / 3
 
 
-def _require(table: pd.DataFrame, column: str) -> None:
+def _numbers(table: pd.DataFrame, column: str) -> pd.Series:
+    """열이 있는지 확인하고 숫자로 읽는다. 빈 값(None, NaN, pd.NA)은 NaN이 된다.
+
+    숫자로 바꿀 수 없는 값(예: "abc")이 있으면 ValueError로 알린다. 문자열 열을 그대로 비교하면
+    "'>=' not supported between 'str' and 'int'" 같은 알아보기 어려운 오류가 나기 때문이다.
+    """
     if column not in table.columns:
         raise ValueError(f"필요한 열이 없습니다: {column}")
+    try:
+        return pd.to_numeric(table[column], errors="raise")
+    except (ValueError, TypeError) as error:
+        raise ValueError(f"{column} 열에 숫자가 아닌 값이 있습니다: {error}") from error
 
 
 def qualified_batters(
@@ -43,9 +52,8 @@ def qualified_batters(
     타석은 타수 + 볼넷 + 사구 + 희생플라이 + 희생번트(+타격방해)로, 기록 표에 따로 있는 값을
     그대로 쓴다. 이 값은 지표 계산에는 쓰이지 않아 add_batter_metrics의 필수 열이 아니다.
     """
-    _require(table, "plate_appearances")
-    keep = table["plate_appearances"].ge(min_plate_appearances).fillna(False)
-    return table[keep.astype(bool)].copy()
+    keep = _numbers(table, "plate_appearances").ge(min_plate_appearances)
+    return table[keep].copy()
 
 
 def qualified_pitchers(table: pd.DataFrame, min_outs: int = MIN_OUTS) -> pd.DataFrame:
@@ -53,6 +61,5 @@ def qualified_pitchers(table: pd.DataFrame, min_outs: int = MIN_OUTS) -> pd.Data
 
     outs 열은 add_pitcher_metrics가 이닝 문자열("30.1" 등)에서 만든다.
     """
-    _require(table, "outs")
-    keep = table["outs"].ge(min_outs).fillna(False)
-    return table[keep.astype(bool)].copy()
+    keep = _numbers(table, "outs").ge(min_outs)
+    return table[keep].copy()

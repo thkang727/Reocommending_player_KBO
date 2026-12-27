@@ -9,7 +9,12 @@ from moneyball.sample_filter import (
     qualified_batters,
     qualified_pitchers,
 )
-from moneyball.season_table import add_pitcher_metrics, load_pitcher_table
+from moneyball.season_table import (
+    add_batter_metrics,
+    add_pitcher_metrics,
+    load_batter_table,
+    load_pitcher_table,
+)
 
 DATA = Path(__file__).parent / "data"
 
@@ -73,3 +78,24 @@ def test_filtering_after_metrics_keeps_the_league_fip_constant():
     # 90아웃 미만(P202 16아웃)과 이닝이 빈 투수(P201)는 빠지고 나머지 다섯 명이 남는다
     assert list(result["player_id"]) == ["P001", "P002", "P003", "P101", "P102"]
     assert result["fip_constant"].iloc[0] == pytest.approx(4728 / 1172)
+
+
+def test_csv_with_plate_appearances_goes_through_metrics_and_filter():
+    # CSV(tests/data/batters_with_pa.csv)에서 읽은 타석 열이 정수로 읽혀 필터가 동작한다.
+    # B101 99타석은 제외, B102 정확히 100타석은 포함, B103 타석이 빈 칸이라 제외, B104 101타석 포함
+    table = add_batter_metrics(load_batter_table(DATA / "batters_with_pa.csv"))
+    result = qualified_batters(table)
+    assert list(result["player_id"]) == ["B102", "B104"]
+    # 지표 열은 필터 뒤에도 그대로: B102 OBP = (25+12+2) / (85+12+2+1) = 39/100
+    assert result["obp"].iloc[0] == pytest.approx(0.39)
+
+
+def test_non_numeric_value_is_reported_clearly():
+    table = pd.DataFrame({"plate_appearances": ["120", "abc"]})
+    with pytest.raises(ValueError, match="plate_appearances"):
+        qualified_batters(table)
+
+
+def test_empty_table_gives_empty_result():
+    assert len(qualified_batters(pd.DataFrame({"plate_appearances": []}))) == 0
+    assert len(qualified_pitchers(pd.DataFrame({"outs": []}))) == 0

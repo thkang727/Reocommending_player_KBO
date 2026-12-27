@@ -1,0 +1,4 @@
+season,player_id,at_bats,hits,total_bases,home_runs,walks,hit_by_pitch,sacrifice_flies,strikeouts
+2025,B001,400,100,154,10,60,5,5,80
+2025,B002,300,,120,8,30,2,3,60
+2025,B003,0,0,0,0,2,0,0,0

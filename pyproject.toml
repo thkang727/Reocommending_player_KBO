@@ -7,6 +7,9 @@ name = "moneyball-kbo"
 version = "0.1.0"
 description = "KBO player recommendation analysis"
 requires-python = ">=3.12"
+dependencies = [
+    "pandas>=2.2",
+]
 
 [project.optional-dependencies]
 dev = [

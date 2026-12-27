@@ -86,6 +86,7 @@ def test_batter_missing_value_kinds_are_all_handled(missing):
 
 
 def test_input_table_is_not_modified():
+    # 지표를 붙인 뒤에도 입력 표에는 새 열이 생기지 않는다. (원본을 바꾸지 않는다)
     table = load_batter_table(DATA / "batters_sample.csv")
     columns_before = list(table.columns)
     add_batter_metrics(table)
@@ -93,12 +94,14 @@ def test_input_table_is_not_modified():
 
 
 def test_missing_column_is_reported():
+    # 필요한 열이 없으면 어느 열인지 알려 주는 ValueError.
     table = load_batter_table(DATA / "batters_sample.csv").drop(columns=["hits"])
     with pytest.raises(ValueError, match="hits"):
         add_batter_metrics(table)
 
 
 def test_existing_output_column_is_not_overwritten():
+    # 이미 있는 열 이름(obp)을 조용히 덮어쓰지 않고 오류로 알린다.
     table = load_batter_table(DATA / "batters_sample.csv")
     table["obp"] = 0.0
     with pytest.raises(ValueError, match="obp"):
@@ -106,6 +109,7 @@ def test_existing_output_column_is_not_overwritten():
 
 
 def test_non_integer_count_is_rejected():
+    # 안타 100.5처럼 정수가 아닌 횟수는 반올림하지 않고 ValueError.
     table = load_batter_table(DATA / "batters_sample.csv").astype({"hits": object})
     table.loc[0, "hits"] = 100.5
     with pytest.raises(ValueError):
@@ -113,6 +117,7 @@ def test_non_integer_count_is_rejected():
 
 
 def test_csv_without_required_column_is_rejected(tmp_path):
+    # CSV에 필요한 열이 없으면 읽는 단계에서 바로 알린다.
     path = tmp_path / "bad.csv"
     path.write_text("season,player_id\n2025,B001\n", encoding="utf-8")
     with pytest.raises(ValueError, match="at_bats"):
@@ -215,6 +220,7 @@ def test_pitcher_without_innings_still_gets_rates(pitchers):
 
 
 def test_float_innings_are_rejected():
+    # 이닝을 숫자(5.1)로 넣으면 표 계산 단계에서도 TypeError로 막는다.
     # 표를 직접 만들 때 이닝을 숫자 5.1로 넣으면 5이닝 1아웃인지 알 수 없어 오류로 알린다
     table = load_pitcher_table(DATA / "pitchers_sample.csv").astype({"innings": object})
     table.loc[0, "innings"] = 5.1

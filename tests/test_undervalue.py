@@ -105,6 +105,7 @@ def test_string_columns_are_ranked_as_numbers_not_text():
 
 
 def test_non_numeric_value_is_reported():
+    # 숫자가 아닌 값은 글자순 순위로 조용히 넘어가지 않고 열 이름이 담긴 ValueError.
     table = make_table().astype({"runs_batted_in": object})
     table.loc[0, "runs_batted_in"] = "abc"
     with pytest.raises(ValueError, match="runs_batted_in"):
@@ -112,6 +113,7 @@ def test_non_numeric_value_is_reported():
 
 
 def test_input_not_modified_and_missing_or_clashing_columns_rejected():
+    # 원본 표는 그대로, 필요한 열이 없거나 점수 열이 이미 있으면 오류.
     table = make_table()
     before = table.copy()
     add_batter_undervalue_score(table)
@@ -123,11 +125,13 @@ def test_input_not_modified_and_missing_or_clashing_columns_rejected():
 
 
 def test_empty_table_gives_empty_result():
+    # 빈 표를 넣어도 오류 없이 빈 표를 돌려준다.
     empty = make_table().iloc[0:0]
     assert len(add_batter_undervalue_score(empty)) == 0
 
 
 def test_pitcher_score_is_era_minus_fip():
+    # 투수 점수는 ERA-FIP 열을 그대로 쓴다. 양수 = 저평가, 빈 값은 NaN으로 남는다.
     table = pd.DataFrame({"era_minus_fip": [1.0, -0.5, float("nan")]})
     result = add_pitcher_undervalue_score(table)
     assert result["pitcher_score"].iloc[0] == pytest.approx(1.0)

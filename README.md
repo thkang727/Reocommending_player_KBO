@@ -16,6 +16,7 @@
 | 투수 지표 (`src/moneyball/pitching.py`) | 완료: ERA, K%, BB%, FIP, ERA-FIP, 피BABIP, 이닝 변환 |
 | 시즌 표 지표 붙이기, 최소 표본 필터(타자 100타석·투수 30이닝) | 완료 (`season_table.py`, `sample_filter.py`) |
 | 저평가 점수 (타자: 순위 차이, 투수: ERA-FIP) | 완료 (`undervalue.py`) |
+| 시즌별 저평가 상위 N명 추천 | 완료 (`recommend.py`) |
 | 수집 항목 명세 | [docs/data-columns.md](docs/data-columns.md) |
 | 데이터 수집 | **보류**: 출처 미정 |
 | API, 웹 화면 | 예정 |

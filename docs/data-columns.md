@@ -22,7 +22,7 @@ robots.txt는 사전 서면 동의나 공식 API 없이 하는 자동 수집을 
 
 | 항목 | 코드 인자 | 쓰는 곳 | 출처 확인 |
 |---|---|---|---|
-| 타석 (PA) | - | 최소 표본 기준(미정) | [ ] |
+| 타석 (PA) | plate_appearances (`sample_filter.qualified_batters`) | 최소 표본 기준(100타석) | [ ] |
 | 타수 (AB) | at_bats | OBP, SLG, BABIP | [ ] |
 | 안타 (H) | hits | OBP, BABIP | [ ] |
 | 루타 (TB) | total_bases | SLG, OPS | [ ] |
@@ -40,7 +40,7 @@ TB가 없으면 2루타·3루타·홈런으로 계산한다: `TB = H + 2B + 2*3B
 
 | 항목 | 코드 인자 | 쓰는 곳 | 출처 확인 |
 |---|---|---|---|
-| 이닝 (IP) | outs (`ip_to_outs`로 변환) | ERA, FIP | [ ] |
+| 이닝 (IP) | outs (`ip_to_outs`로 변환) | ERA, FIP, 최소 표본 기준(30이닝 = 90아웃, `sample_filter.qualified_pitchers`) | [ ] |
 | 자책점 (ER) | earned_runs | ERA, FIP 상수 | [ ] |
 | 상대 타자 수 (TBF) | batters_faced | K%, BB%, 피BABIP | [ ] |
 | 피안타 (H) | hits | 피BABIP | [ ] |
